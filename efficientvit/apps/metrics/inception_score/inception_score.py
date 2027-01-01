@@ -33,6 +33,8 @@ def inception_score_features_to_metric(feature, splits=10, shuffle=True, rng_see
         log_p_chunk = log_p[(i * N // splits) : ((i + 1) * N // splits), :]
         q_chunk = p_chunk.mean(dim=0, keepdim=True)
         kl = p_chunk * (log_p_chunk - q_chunk.log())
+        # A class absent from the whole split contributes zero, even when log(q) is -inf.
+        kl = kl.masked_fill(p_chunk == 0, 0)
         kl = kl.sum(dim=1).mean().exp().item()
         scores.append(kl)
 
